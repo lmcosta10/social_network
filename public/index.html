@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Social Network</title>
+</head>
+<body>
+
+<h1>Social Network</h1>
+
+<button id="btnUsers">Get Users</button>
+
+<pre id="result"></pre>
+
+<script>
+async function getUsers() {
+
+    const query = `
+        query {
+            users {
+                id
+                username
+                email
+            }
+        }
+    `;
+
+    const response = await fetch("/graphql", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            query: query
+        })
+    });
+
+    const data = await response.json();
+
+    document.getElementById("result").textContent =
+        JSON.stringify(data, null, 2);
+}
+
+document.getElementById("btnUsers").onclick = getUsers;
+</script>
+
+</body>
+</html>
