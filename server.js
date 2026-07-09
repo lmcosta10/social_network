@@ -33,14 +33,43 @@ const users = [
 ];
 
 const root = {
-    me: () => users[0],
+    me: (_, context) => {
+
+        if (!context.currentUser) {
+            throw new Error("Not authenticated");
+        }
+
+        return context.currentUser;
+    },
     users: () => users,
-    user: ({ id }) => users.find(u => u.id === id)
+    user: ({ id }, context) => {
+
+        if (!context.currentUser) {
+            throw new Error("Login required");
+        }
+
+        return users.find(u => u.id === id);
+    }
 };
 
 app.use("/graphql", createHandler({
     schema,
-    rootValue: root
+    rootValue: root,
+    context: (req) => {
+        const auth = req.headers.authorization || "";
+
+        let currentUser = null;
+
+        if (auth === "Bearer alice") {
+            currentUser = users[0];
+        } else if (auth === "Bearer bob") {
+            currentUser = users[1];
+        }
+
+        return {
+            currentUser
+        };
+    }
 }));
 
 app.use(express.static(path.join(__dirname, "public")));

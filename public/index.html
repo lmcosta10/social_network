@@ -17,9 +17,7 @@ async function getUsers() {
 
     const query = `
         query {
-            users {
-                id
-                username
+            me {
                 email
             }
         }
@@ -28,7 +26,8 @@ async function getUsers() {
     const response = await fetch("/graphql", {
         method: "POST",
         headers: {
-            "Content-Type": "application/json"
+            "Content-Type": "application/json",
+            "Authorization": "Bearer bob" // changing this value is enough
         },
         body: JSON.stringify({
             query: query
